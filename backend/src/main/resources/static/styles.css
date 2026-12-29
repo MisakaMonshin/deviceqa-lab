@@ -26,6 +26,22 @@ body {
   line-height: 1.45;
 }
 
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  transform: translateY(-150%);
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--primary);
+}
+.skip-link:focus {
+  transform: none;
+  outline: 3px solid var(--primary);
+}
+
 .topbar {
   background: #101828;
   color: #fff;
@@ -74,7 +90,12 @@ body {
 }
 .toggle { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 4px; cursor: pointer; }
 
-.container { max-width: 1260px; margin: 18px auto; padding: 0 20px; }
+.container {
+  max-width: 1260px;
+  margin: 18px auto;
+  padding: 0 20px;
+  font-variant-numeric: tabular-nums;
+}
 .notice {
   background: #eef2ff;
   border: 1px solid #c7d2fe;
@@ -130,6 +151,9 @@ body {
   padding: 12px;
   cursor: pointer;
   transition: border-color 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .device-card { transition: none; }
 }
 .device-card:hover { border-color: var(--primary); }
 .device-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14); }

@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="DeviceQA-Lab 物联网设备软硬件质量测试平台本地模拟仪表盘" />
   <title>DeviceQA-Lab · 物联网软硬件质量测试平台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M4 17h6l4-10 5 18 4-8h5' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
   <header class="topbar">
     <div class="brand">
       <h1>DeviceQA-Lab</h1>
@@ -24,7 +27,7 @@
     </div>
   </header>
 
-  <main class="container">
+  <main id="main-content" class="container" tabindex="-1">
     <section class="notice" id="sourceNotice">
       当前展示范围仅包含真实入库的后端 API 响应与本地测试结果。<strong>硬件 ESP32-S3 + AHT20 尚未到货，所有 SIMULATED 记录均由 Python 模拟设备生成，绝不混标为真机实测。</strong>
     </section>
