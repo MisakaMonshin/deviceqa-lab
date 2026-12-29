@@ -1,0 +1,28 @@
+server:
+  address: ${DEVICEQA_HOST:127.0.0.1}
+  port: ${DEVICEQA_PORT:18088}
+
+spring:
+  application:
+    name: deviceqa-lab-backend
+  datasource:
+    url: ${DEVICEQA_DB_URL:jdbc:mysql://127.0.0.1:3306/deviceqa_lab?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8}
+    username: ${DEVICEQA_DB_USER:deviceqa}
+    password: ${DEVICEQA_DB_PASS:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 3000
+      maximum-pool-size: 10
+      minimum-idle: 1
+      pool-name: DeviceQAPool
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+deviceqa:
+  report-path: ${DEVICEQA_REPORT_PATH:../reports/latest_qa_summary.json}
+  hardware-connected: false
+
+logging:
+  level:
+    com.deviceqa: INFO

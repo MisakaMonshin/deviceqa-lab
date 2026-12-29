@@ -1,0 +1,240 @@
+{
+  "info": {
+    "name": "DeviceQA-Lab API Test Collection",
+    "description": "面向本科软件测试/软硬件结合测试的 Postman v2.1 接口测试集合（涵盖正常、边界、无效参数、重复上报 409、告警查询与 ACK）。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Health Check (DB Probe)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 UP', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('status and database are UP', () => {",
+              "  pm.expect(json.status).to.eql('UP');",
+              "  pm.expect(json.database).to.eql('UP');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/health"
+      }
+    },
+    {
+      "name": "02 - Register Simulated Device (201 or 409)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('lastAlertId');",
+              "const seq = Date.now();",
+              "pm.variables.set('seqNormal', seq);",
+              "pm.variables.set('seqOver', seq + 1);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201 or 409', () => pm.expect([201, 409]).to.include(pm.response.code));",
+              "const json = pm.response.json();",
+              "if (pm.response.code === 201) {",
+              "  pm.test('sourceType is SIMULATED', () => pm.expect(json.sourceType).to.eql('SIMULATED'));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": \"{{deviceId}}\",\n  \"deviceName\": \"Postman 模拟演示设备\",\n  \"model\": \"ESP32-S3 + AHT20 (SIMULATED)\",\n  \"sourceType\": \"SIMULATED\",\n  \"firmwareVersion\": \"sim-0.1.0\",\n  \"tempMin\": 15.0,\n  \"tempMax\": 30.0,\n  \"humMin\": 25.0,\n  \"humMax\": 80.0,\n  \"heartbeatTimeoutSec\": 15\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/devices"
+      }
+    },
+    {
+      "name": "03 - Normal Telemetry (Boundary Exact tempMax=30.00)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 Created', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('No alert on exact boundary 30.00', () => pm.expect(json.triggeredAlerts.length).to.eql(0));",
+              "pm.test('Device status ONLINE', () => pm.expect(json.deviceStatus).to.eql('ONLINE'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": \"{{deviceId}}\",\n  \"seqNo\": {{seqNormal}},\n  \"sourceType\": \"SIMULATED\",\n  \"temperatureC\": 30.00,\n  \"humidityPct\": 80.00,\n  \"batteryMv\": 3300,\n  \"rssiDbm\": -55,\n  \"rawStatus\": \"OK\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/telemetry"
+      }
+    },
+    {
+      "name": "04 - Duplicate Telemetry (Expect 409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.test('errorCode DUPLICATE_SEQ_NO', () => pm.expect(pm.response.json().errorCode).to.eql('DUPLICATE_SEQ_NO'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": \"{{deviceId}}\",\n  \"seqNo\": {{seqNormal}},\n  \"sourceType\": \"SIMULATED\",\n  \"temperatureC\": 30.00,\n  \"humidityPct\": 80.00,\n  \"rawStatus\": \"OK\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/telemetry"
+      }
+    },
+    {
+      "name": "05 - Over Threshold (30.01 -> WARN Alert)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 Created', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('Triggered 1 TEMP_HIGH WARN alert', () => {",
+              "  pm.expect(json.triggeredAlerts.length).to.eql(1);",
+              "  pm.expect(json.triggeredAlerts[0].alertType).to.eql('TEMP_HIGH');",
+              "  pm.expect(json.triggeredAlerts[0].severity).to.eql('WARN');",
+              "});",
+              "if (pm.response.code === 201 && json.triggeredAlerts?.[0]?.sourceType === 'SIMULATED') pm.collectionVariables.set('lastAlertId', json.triggeredAlerts[0].id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": \"{{deviceId}}\",\n  \"seqNo\": {{seqOver}},\n  \"sourceType\": \"SIMULATED\",\n  \"temperatureC\": 30.01,\n  \"humidityPct\": 55.00,\n  \"rawStatus\": \"OK\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/telemetry"
+      }
+    },
+    {
+      "name": "06 - Invalid Out-of-Range Temp (85.01 -> 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('OUT_OF_PHYSICAL_RANGE', () => pm.expect(pm.response.json().errorCode).to.eql('OUT_OF_PHYSICAL_RANGE'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": \"{{deviceId}}\",\n  \"seqNo\": 9999,\n  \"sourceType\": \"SIMULATED\",\n  \"temperatureC\": 85.01,\n  \"humidityPct\": 50.00,\n  \"rawStatus\": \"OK\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/telemetry"
+      }
+    },
+    {
+      "name": "07 - Source Type Mismatch (Expect 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('SOURCE_TYPE_MISMATCH', () => pm.expect(pm.response.json().errorCode).to.eql('SOURCE_TYPE_MISMATCH'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": \"{{deviceId}}\",\n  \"seqNo\": 9998,\n  \"sourceType\": \"HARDWARE_ESP32S3\",\n  \"temperatureC\": 25.0,\n  \"humidityPct\": 50.0,\n  \"rawStatus\": \"OK\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/telemetry"
+      }
+    },
+    {
+      "name": "08 - Ack Alert",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Alert status ACKED', () => pm.expect(pm.response.json().status).to.eql('ACKED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/alerts/{{lastAlertId}}/ack"
+      }
+    },
+    {
+      "name": "09 - Query History Telemetry",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/devices/{{deviceId}}/telemetry?limit=20"
+      }
+    }
+  ],
+  "variable": [
+    { "key": "lastAlertId", "value": "" }
+  ]
+}

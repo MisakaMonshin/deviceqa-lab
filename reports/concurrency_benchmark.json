@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-29T11:00:01.160823Z",
+  "environment": {
+    "source_type": "SIMULATED",
+    "hardware_verified": false,
+    "shared_db": true,
+    "mysql_version": "8.4.13",
+    "hikari_max_pool_size": 10,
+    "hikari_connection_timeout_ms": 3000
+  },
+  "scenarios": [
+    {
+      "id": "CS-01",
+      "name": "30-way duplicate (device_id, seq_no) contention",
+      "executed": true,
+      "concurrency": 30,
+      "planned_requests": 30,
+      "attempted": 30,
+      "unexpected_errors": 0,
+      "error_rate": 0.0,
+      "status_counts": {
+        "201": 1,
+        "409": 29
+      },
+      "transport_errors": {},
+      "latency_ms": {
+        "p50": 174.501,
+        "p95": 181.945,
+        "p99": 182.088,
+        "max": 182.088
+      },
+      "db_assertions_passed": true,
+      "cleanup_verified": true
+    },
+    {
+      "id": "CS-02",
+      "name": "20-way concurrent GET /api/v1/devices offline alert idempotency",
+      "executed": true,
+      "concurrency": 20,
+      "planned_requests": 20,
+      "attempted": 20,
+      "unexpected_errors": 0,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 20
+      },
+      "transport_errors": {},
+      "latency_ms": {
+        "p50": 67.025,
+        "p95": 98.275,
+        "p99": 103.329,
+        "max": 103.329
+      },
+      "db_assertions_passed": true,
+      "cleanup_verified": true
+    },
+    {
+      "id": "CS-03",
+      "name": "40-way mixed read/write benchmark (1000 requests across 10 devices)",
+      "executed": true,
+      "concurrency": 40,
+      "planned_requests": 1000,
+      "attempted": 1000,
+      "unexpected_errors": 0,
+      "error_rate": 0.0,
+      "status_counts": {
+        "200": 500,
+        "201": 500
+      },
+      "transport_errors": {},
+      "latency_ms": {
+        "p50": 39.767,
+        "p95": 86.809,
+        "p99": 117.589,
+        "max": 225.648
+      },
+      "by_endpoint": {
+        "POST /api/v1/telemetry": {
+          "p50": 39.743,
+          "p95": 88.683,
+          "p99": 118.788,
+          "max": 225.648
+        },
+        "GET /api/v1/devices": {
+          "p50": 41.676,
+          "p95": 83.624,
+          "p99": 111.939,
+          "max": 121.523
+        },
+        "GET /api/v1/alerts": {
+          "p50": 36.057,
+          "p95": 84.125,
+          "p99": 142.224,
+          "max": 164.538
+        }
+      },
+      "db_assertions_passed": true,
+      "cleanup_verified": true
+    }
+  ]
+}

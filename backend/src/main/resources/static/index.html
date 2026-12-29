@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeviceQA-Lab · 物联网软硬件质量测试平台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>DeviceQA-Lab</h1>
+      <span class="subtitle">物联网设备软硬件质量测试平台（Java 21 · Spring Boot · MySQL 8.4）</span>
+    </div>
+    <div class="controls">
+      <span id="healthBadge" class="badge badge-muted">服务检测中…</span>
+      <span class="badge badge-sim">SIMULATED 模拟设备</span>
+      <span id="hwBadge" class="badge badge-muted">HARDWARE_ESP32S3 待接入</span>
+      <button id="refreshBtn" type="button" class="btn">立即刷新</button>
+      <label class="toggle">
+        <input id="autoRefresh" type="checkbox" checked />
+        自动轮询 (5s)
+      </label>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="notice" id="sourceNotice">
+      当前展示范围仅包含真实入库的后端 API 响应与本地测试结果。<strong>硬件 ESP32-S3 + AHT20 尚未到货，所有 SIMULATED 记录均由 Python 模拟设备生成，绝不混标为真机实测。</strong>
+    </section>
+
+    <section class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">已注册设备</div>
+        <div class="kpi-value" id="kpiTotal">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">在线 / 离线</div>
+        <div class="kpi-value" id="kpiOnline">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">未确认告警 (OPEN)</div>
+        <div class="kpi-value kpi-warn" id="kpiAlerts">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">最新测试结果</div>
+        <div class="kpi-value kpi-small" id="kpiQa">检测中…</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>设备列表与状态</h2>
+        <span class="muted">点击设备行切换下方趋势图</span>
+      </div>
+      <div id="deviceGrid" class="device-grid">
+        <div class="empty">正在加载设备…</div>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>温湿度历史趋势：<span id="selectedDeviceLabel">-</span></h2>
+          <span class="muted">原生 SVG 双曲线 · 最近 40 条采样</span>
+        </div>
+        <div id="trendContainer" class="chart-wrap">
+          <div class="empty">暂无遥测数据</div>
+        </div>
+        <div class="legend">
+          <span><i class="dot dot-temp"></i> 温度 (°C)</span>
+          <span><i class="dot dot-hum"></i> 湿度 (%RH)</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>最新自动化测试报告</h2>
+          <span class="muted">来源：reports/latest_qa_summary.json</span>
+        </div>
+        <div id="qaReportBox" class="report-box">
+          <div class="empty">正在读取报告…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>告警中心</h2>
+        <div>
+          <select id="alertFilter" class="select" aria-label="告警状态筛选">
+            <option value="">全部状态</option>
+            <option value="OPEN">仅未确认 (OPEN)</option>
+            <option value="ACKED">已确认 (ACKED)</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">设备</th>
+              <th scope="col">来源</th>
+              <th scope="col">类型</th>
+              <th scope="col">级别</th>
+              <th scope="col">实测 / 阈值</th>
+              <th scope="col">说明</th>
+              <th scope="col">状态</th>
+              <th scope="col">时间</th>
+              <th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody id="alertBody">
+            <tr><td colspan="10" class="empty">正在加载告警…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    DeviceQA-Lab · Phase 1/2 最小可用版本（零外部 CDN · 零前端框架 · 数据直连本地 REST API）
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

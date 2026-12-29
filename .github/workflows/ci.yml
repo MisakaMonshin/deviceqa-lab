@@ -1,0 +1,72 @@
+name: DeviceQA-Lab Offline CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Run Maven JUnit 5 tests (H2 + MockMvc)
+        run: mvn -B -ntp -f backend/pom.xml -DfailIfNoTests=true clean test
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Run offline pytest suite (excludes live_db)
+        run: |
+          python -B -m pytest -v tests/pytest \
+            -m "not live_db" \
+            --strict-markers \
+            --junitxml=reports/pytest-offline.xml
+
+      - name: Validate Postman JSON files (static check only)
+        run: |
+          python -B -c "
+          import json
+          from pathlib import Path
+          root = Path('tests/postman')
+          col = json.loads((root / 'DeviceQA-Lab.postman_collection.json').read_text(encoding='utf-8-sig'))
+          env = json.loads((root / 'DeviceQA-Lab.local.postman_environment.json').read_text(encoding='utf-8-sig'))
+          assert col['info']['schema'].endswith('/v2.1.0/collection.json')
+          assert len(col['item']) >= 1
+          assert env['_postman_variable_scope'] == 'environment'
+          keys = {x['key'] for x in env['values'] if x.get('enabled', True)}
+          assert {'baseUrl', 'deviceId'} <= keys
+          print('POSTMAN_STATIC_OK', len(col['item']), 'items')
+          "
+
+      - name: Upload offline test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-qa-reports
+          path: |
+            backend/target/surefire-reports/*.xml
+            reports/pytest-offline.xml
+          if-no-files-found: warn

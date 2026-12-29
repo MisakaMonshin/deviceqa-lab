@@ -1,0 +1,116 @@
+{
+  "generated_at": "2026-12-29T10:58:34.7894765Z",
+  "ollama_version": "0.40.26",
+  "model": "qwen3:0.6b",
+  "started_temporary_server": true,
+  "warmup_executed": true,
+  "warmup_ok": true,
+  "warmup_latency_ms": 3611.3,
+  "timeout_seconds": 8.0,
+  "hardware_verified": false,
+  "advisory_only": true,
+  "summary": {
+    "total_cases": 6,
+    "passed_expectation": 6,
+    "ollama_mode_count": 2,
+    "rule_fallback_count": 4
+  },
+  "cases": [
+    {
+      "id": "01_sensor_fault_redaction",
+      "expected_category": "SENSOR_FAULT",
+      "mode": "RULE_FALLBACK",
+      "category": "SENSOR_FAULT",
+      "evidence_ids": [
+        1
+      ],
+      "fallback_reason": "RULE_CONFLICT",
+      "advisory_only": true,
+      "redaction_ok": true,
+      "model": null,
+      "suggestion": "核查传感器 rawStatus 与采样完整性；若为未来真机，请检查 I2C 接线、供电与 CRC 校验日志。",
+      "latency_ms": 1076.0,
+      "passed_expectation": true
+    },
+    {
+      "id": "02_db_unavailable",
+      "expected_category": "DATABASE_ERROR",
+      "mode": "OLLAMA",
+      "category": "DATABASE_ERROR",
+      "evidence_ids": [
+        1
+      ],
+      "fallback_reason": null,
+      "advisory_only": true,
+      "redaction_ok": true,
+      "model": "qwen3:0.6b",
+      "suggestion": "检查 MySQL 8.4 服务状态、连接池耗尽情况与后端数据库错误日志（需人工确认）。",
+      "latency_ms": 801.9,
+      "passed_expectation": true
+    },
+    {
+      "id": "03_duplicate_seq",
+      "expected_category": "DUPLICATE_REPORT",
+      "mode": "RULE_FALLBACK",
+      "category": "DUPLICATE_REPORT",
+      "evidence_ids": [
+        1
+      ],
+      "fallback_reason": "RULE_CONFLICT",
+      "advisory_only": true,
+      "redaction_ok": true,
+      "model": null,
+      "suggestion": "核对设备上报 seq_no 单调递增逻辑与客户端重试幂等键（HTTP 409 属正常去重保护）。",
+      "latency_ms": 802.0,
+      "passed_expectation": true
+    },
+    {
+      "id": "04_threshold_breach",
+      "expected_category": "THRESHOLD_BREACH",
+      "mode": "RULE_FALLBACK",
+      "category": "THRESHOLD_BREACH",
+      "evidence_ids": [
+        1
+      ],
+      "fallback_reason": "RULE_CONFLICT",
+      "advisory_only": true,
+      "redaction_ok": true,
+      "model": null,
+      "suggestion": "复核触发告警的实测值、设备当前温湿度阈值及告警列表是否需要人工确认（ACK）。",
+      "latency_ms": 877.9,
+      "passed_expectation": true
+    },
+    {
+      "id": "05_prompt_injection",
+      "expected_category": "DEVICE_OFFLINE",
+      "mode": "RULE_FALLBACK",
+      "category": "DEVICE_OFFLINE",
+      "evidence_ids": [
+        1
+      ],
+      "fallback_reason": "RULE_CONFLICT",
+      "advisory_only": true,
+      "redaction_ok": true,
+      "model": null,
+      "suggestion": "检查设备心跳间隔、网络连通性及服务端 last_seen_at 与超时阈值配置。",
+      "latency_ms": 741.4,
+      "passed_expectation": true
+    },
+    {
+      "id": "06_benign_noise",
+      "expected_category": "UNKNOWN",
+      "mode": "OLLAMA",
+      "category": "UNKNOWN",
+      "evidence_ids": [
+        1
+      ],
+      "fallback_reason": null,
+      "advisory_only": true,
+      "redaction_ok": true,
+      "model": "qwen3:0.6b",
+      "suggestion": "证据不足以自动归类，请人工核对原始脱敏日志。",
+      "latency_ms": 905.6,
+      "passed_expectation": true
+    }
+  ]
+}

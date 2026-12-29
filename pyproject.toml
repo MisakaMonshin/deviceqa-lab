@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deviceqa-lab"
+version = "0.1.0"
+description = "IoT device software/hardware QA test platform (simulated device & ESP32-S3 + AHT20 interface)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx==0.28.1",
+    "pytest==8.3.5",
+    "pymysql==1.1.1",
+    "cryptography==44.0.2",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["simulator*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/pytest"]
+addopts = "-v --strict-markers"
+markers = [
+    "live_db: requires local MySQL 8.4 and running DeviceQA-Lab Spring Boot backend",
+    "stress: high-concurrency MySQL stress benchmark (writes real metrics to reports/concurrency_benchmark.json)",
+]
