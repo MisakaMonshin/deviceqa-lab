@@ -2,8 +2,8 @@
 
 ![DeviceQA-Lab 仪表盘预览](docs/preview.png)
 
-> 面向 2027 届本科 **软件测试 / AI 产品测试 / 软硬件结合测试** 实习的真实、可复现、可演示小型工程项目。  
-> **核心理念**：优先形成系统化测试能力与故障证据，而非堆砌复杂功能；采用透明 `JdbcTemplate` + 原生 HTML/CSS/SVG，确保本科生能读懂、能改、能亲自操作与面试讲清。
+> 面向物联网设备 **端-云-库全链路** 的质量保证与故障复现实验平台，覆盖接口契约测试、幂等入库、告警一致性审计与硬件在环预留接口。  
+> **核心理念**：优先沉淀可复现的测试能力、故障演练与数据库对账证据，而非堆砌框架复杂度；采用透明 `JdbcTemplate` + 原生 HTML/CSS/SVG，保持核心 SQL、事务边界与异常链路清晰可查。
 
 > [!IMPORTANT]
 > **数据来源诚实声明**：截至 `2026-12-29`，真实 `ESP32-S3 + AHT20` 硬件尚未到货（`hardware_verified: false`）。当前所有设备上报均由 Python 模拟器生成并显式标注 `source_type = "SIMULATED"`，仪表盘与 API 对 `HARDWARE_ESP32S3` 保持严格隔离；**本项目不包含任何编造的硬件实测结果或虚假测试通过数**。
@@ -64,7 +64,7 @@ flowchart LR
 | Python | 隔离虚拟环境 `./.venv` | 固定版本 `httpx==0.28.1`、`pytest==8.3.5`、`pymysql==1.1.1`、`cryptography==44.0.2` |
 | Ollama（Phase 4） | 程序目录 `$OLLAMA_HOME`，模型目录 `$OLLAMA_MODELS` | 本机已装 `v0.40.26` 与 `qwen3:0.6b`（仅只读离线归类与脱敏降级，绝不写库或下发控制指令） |
 
-> 在 Windows 上可参考本机示例 `$env:JAVA_HOME = 'D:\DevTools\Java\jdk-21.0.13.1+2'`，请按实际安装位置调整。
+> 在 Windows 上可按实际安装目录设置环境变量（例如 `$env:JAVA_HOME = 'C:\path\to\jdk-21'`），并核对 `scripts/env.ps1` 中的本地工具路径。
 
 > 数据库连接信息仅存放在未入仓的 `./.env.local`（已被 `.gitignore` 排除），严禁写入代码或提交至 Git。
 
@@ -119,7 +119,6 @@ $py = '.\.venv\Scripts\python.exe'
 - [架构、ER 与 REST API 说明](docs/ARCHITECTURE_AND_API.md)
 - [测试计划与用例矩阵](docs/TEST_PLAN_AND_MATRIX.md)
 - [缺陷记录与可复现故障演练](docs/DEFECT_AND_FAULT_DRILLS.md)
-- [本科生亲手实操与源码导读手册](docs/STUDENT_LEARNING_GUIDE.md)
-- [莫宁教学衔接与面试准备提纲](docs/MORNYE_TEACHING_AND_INTERVIEW_BRIEF.md)
+- [本地实操与源码导读](docs/STUDENT_LEARNING_GUIDE.md)
 - [ESP32-S3 + AHT20 硬件预留契约与固件骨架](firmware/esp32s3_aht20_stub/README.md)
 - [Phase 4 Ollama 只读实测脚本](scripts/run_ollama_triage_demo.ps1)（报告：`reports/ollama_triage_live_verification.json`）
